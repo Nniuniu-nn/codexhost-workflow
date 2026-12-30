@@ -1,77 +1,49 @@
 # CodexHost Workflow
 
-面向 CodexHost 的质量优先协作技能：**你告诉 Codex 目标，Codex 衔接计划、DSH 调度与成果验收。** DeepSeek Harness（DSH）是唯一执行调度者。
+**v1.0.0-rc.1 · 预发布版** · [MIT](LICENSE) · [更新记录](CHANGELOG.md)
 
-适用于希望使用多个执行成员、控制主控上下文、处理 Codex 额度中断，同时保留明确验收标准的个人项目。
+用一个 Codex 会话完成项目任务。修改前保护已有工作，交付时说明改了什么、如何验证、哪些条件还没满足。任务中断后，先核对已有成果再继续。
 
-## 分工与约束
+默认使用 **Solo**，只需支持 Agent Skills 的 Codex。无需额外模型账号、CodexHost、DeepSeek Harness（DSH）或辅助技能。具体任务仍依赖项目自身的工具和授权。
 
-- Codex 主控负责计划、建立或复用 DSH 调度会话、跟进交付、关键技术决策、分包审查及必要的集成验收。
-- DSH 按获批计划形成 brief、安排成员、组织自测和普通修复；执行完成先进入待验收。
-- 授权计划、当前状态和重要决策分别维护，不允许执行者自行降低验收标准。
-- 有修改的任务开始前建立覆盖已有未提交改动的回退点。
-- 按任务点名必要技能，确认实际可见和已加载。
-- 新 Codex 窗口可以继续审查；新 DSH 会话不自动接管旧 Lead 的原生团队。
+## 快速开始
 
-## 安装
+1. 下载本版本的源码 ZIP 并解压。找到直接包含 `SKILL.md` 和 `references/` 的文件夹。如果 GitHub 自动加了版本后缀，将该文件夹改名为 `codexhost-workflow`。
+2. 从下表选一个安装位置，复制整个文件夹。可以使用文件管理器，不需要 Git 或目录联接。目标已存在时先读[迁移说明](docs/migration.md)，不要覆盖。
+3. 在目标项目打开 Codex CLI 或 IDE，输入 `/skills` 或 `$`，确认只有一个同名技能。若未出现，核对目录层级、作用域和当前用户，再重新打开会话。
 
-仓库根目录就是技能目录。将它克隆到共享技能根 `~/.agents/skills/codexhost-workflow`，可供支持该目录的 Codex 与 DSH 发现。
+| 安装范围 | Windows 原生 | macOS / Linux |
+|---|---|---|
+| 仅当前项目 | `<项目根>\.agents\skills\codexhost-workflow\` | `<项目根>/.agents/skills/codexhost-workflow/` |
+| 当前用户 | `%USERPROFILE%\.agents\skills\codexhost-workflow\` | `~/.agents/skills/codexhost-workflow/` |
 
-Windows PowerShell：
+WSL 中运行的 Codex 使用对应 Linux 环境的目录。项目安装会增加文件，须有修改权限并避免误提交。已有全局旧版时，另一个项目也可能发现同名技能。
 
-```powershell
-$skillRoot = Join-Path $env:USERPROFILE '.agents/skills'
-New-Item -ItemType Directory -Path $skillRoot -Force | Out-Null
-git clone https://github.com/Nniuniu-nn/codexhost-workflow.git (Join-Path $skillRoot 'codexhost-workflow')
-```
-
-macOS / Linux：
-
-```bash
-mkdir -p ~/.agents/skills
-git clone https://github.com/Nniuniu-nn/codexhost-workflow.git ~/.agents/skills/codexhost-workflow
-```
-
-如果目标目录已有技能、联接或其他内容，先核对其来源，不要覆盖。此仓库不会安装 CodexHost、DSH 或自动修改业务项目。
-
-## 开始使用
-
-在 CodexHost 中打开目标业务项目，在 Codex 会话里说：
+先在有 README 的练习项目里试一条只读指令。
 
 ```text
-使用 $codexhost-workflow 完成这个任务：修复面试记录页刷新后记录消失的问题。
-由你安排 DSH 调度、跟进交付并验收，需要我决定的事情再问我。
+$codexhost-workflow 只审查当前项目的 README.md。
+列出两条新用户可以实际验证的安装条件，指出还缺什么证据。不要改文件或派发。
 ```
 
-把示例目标换成自己的需求即可。默认进入 Codex 主控模式；计划、任务编号、依赖、DSH 会话绑定和验收材料由它们整理，不需要你填写。项目不明确时才询问路径。
+接着可用[四行合成订单](TRYOUT.md)练习一次修复。实际模型会话可能消耗账号额度。
 
-你继续在这个 Codex 会话沟通。它应实际调用 CodexHost 创建或复用 DSH 调度会话，跟进交付，收到成果后审查代码与证据；需补正时交回原 DSH，由它安排修复。DSH 自测不能代替 Codex 验收。
+## 按需协作
 
-若只想讨论，可明确说“先讨论，不执行”。`planner`、`dispatcher`、`reviewer` 是内部职责或高级单独入口，不是每次使用时必须手动切换的三个步骤。
+| 模式 | 如何选择 | 额外条件 |
+|---|---|---|
+| Solo（默认） | 调用技能并描述目标 | 当前会话自审，不能声称独立复核 |
+| [Native](references/native.md) | 明确要求使用 Codex 原生多代理 | 客户端支持，允许并行与相应资源消耗 |
+| [DSH](references/orchestration.md) | 明确要求沿用 DSH 调度并由 Codex 验收 | 可用的 CodexHost CLI、codexhost-delegation、DSH 及已获批准的模型资源和数据范围 |
 
-完整提示词和试用步骤见 [TRYOUT.md](TRYOUT.md)。
-
-## 需要另外准备的能力
-
-- 可用的 CodexHost 和 DSH 运行环境。
-- 若使用原生 Agent Teams，需要在相应 DSH profile 中明确启用，并核对当前版本支持情况。
-- 调试、非平凡逻辑修改和完成声明分别使用 `systematic-debugging`、`test-driven-development`、`verification-before-completion` 等相关技能；网页交互按需使用 `agent-browser`。
-- 辅助技能不随本仓库分发。先安装并确认会话目录可见；缺失时按规则报告，不假装已加载。
-
-## 文件
-
-| 文件 | 用途 |
-|---|---|
-| [SKILL.md](SKILL.md) | 角色、质量门、交接与额度中断规则 |
-| [references/orchestration.md](references/orchestration.md) | Codex 主控的原生会话衔接与交付跟进 |
-| [references/artifacts.md](references/artifacts.md) | 计划、状态、brief、回执和验收记录的字段示例 |
-| [TRYOUT.md](TRYOUT.md) | 试用入口与试用后的反馈材料 |
+只讨论、只计划、只审查均不自动执行。三种模式共用[核心规则](SKILL.md)，复杂工作可按需读[交接字段](references/artifacts.md)。技能仅提供指引，权限、文件隔离、预算和通知由宿主控制。
 
 ## 验证范围
 
-首版已做技能格式检查、Codex/DSH 原生技能发现与读取检查，以及文档和压力场景评估。试用反馈后，默认入口已改为 Codex 主控，取消用户手动搬运计划、任务编号和回执的步骤。
-此次入口修订做了格式、引用检查与独立的只读场景评估；没有据此宣称真实的自动派发至验收闭环已通过业务试用。
+- **已通过**　Linux 离线检查。先前在独立会话中手动读取本版技能后，合成订单修复通过了两项测试。
+- **仅确认发现**　实测 Windows 客户端能正确列出 RC1。该测试环境因应用包身份问题无法执行本地命令，未完成自动调用和默认 Solo 的端到端验收。此现象仅限已测环境。
+- **未验证**　Windows 和 macOS 托管 CI、原生多代理与 DSH 完整联调、实际额度节省。包中仅附未启用的 CI 示例。
 
-这些检查不代表真实业务验收。项目质量、团队实际行为、成员模型选择、重启恢复和额度节省，仍需在具体项目中验证。
+可在技能根目录运行 `python3 -B tests/check.py`，Windows 可用 `py -3 -B tests/check.py`。检查器只需 Python 3.9+ 标准库，不启动模型或外部服务。日常使用技能无需 Python。
 
-本技能是行为指南，不是后台调度服务、权限沙箱或计费硬限；不会自动检测额度、创建接管窗口或转移原生 Team 所有权。
+[验收场景](tests/scenarios.md) · [贡献指南](CONTRIBUTING.md) · [第三方说明](docs/licensing.md) · [Codex 技能文档](https://learn.chatgpt.com/docs/build-skills)

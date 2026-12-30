@@ -1,0 +1,5 @@
+id,state,amount_cents
+A1,paid,100
+A2,cancelled,900
+A3,paid,250
+A4,refunded,100
